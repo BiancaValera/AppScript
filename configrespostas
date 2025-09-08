@@ -1,0 +1,68 @@
+function configurarLimiteRespostas() {
+  // ID do seu formulário (encontre na URL do formulário)
+  const formId = 'SEU_FORM_ID_AQUI';
+  
+  // Número máximo de respostas permitidas
+  const limiteRespostas = 100;
+  
+  try {
+    // Abre o formulário
+    const form = FormApp.openById(formId);
+    
+    // Obtém as respostas atuais
+    const respostas = form.getResponses();
+    const totalRespostas = respostas.length;
+    
+    console.log(`Total de respostas atuais: ${totalRespostas}`);
+    
+    // Verifica se atingiu o limite
+    if (totalRespostas >= limiteRespostas) {
+      // Para de aceitar respostas
+      form.setAcceptingResponses(false);
+      
+      // Opcional: Atualiza a descrição do formulário
+      form.setDescription('Este formulário não está mais aceitando respostas. Limite atingido.');
+      
+      console.log('Limite de respostas atingido. Formulário fechado.');
+    } else {
+      console.log(`Ainda podem ser enviadas ${limiteRespostas - totalRespostas} respostas.`);
+    }
+    
+  } catch (error) {
+    console.error('Erro ao configurar limite:', error);
+  }
+}
+
+// Função para automatizar a verificação
+function criarTriggerVerificacao() {
+  // Deleta triggers existentes para evitar duplicatas
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(trigger => {
+    if (trigger.getHandlerFunction() === 'verificarLimite') {
+      ScriptApp.deleteTrigger(trigger);
+    }
+  });
+  
+  // Cria trigger que executa a cada envio de formulário
+  const formId = 'SEU_FORM_ID_AQUI';
+  const form = FormApp.openById(formId);
+  
+  ScriptApp.newTrigger('verificarLimite')
+    .create();
+}
+
+// Função que será executada automaticamente
+function verificarLimite(e) {
+  configurarLimiteRespostas();
+}
+
+// Função para reabrir o formulário (se necessário)
+function reabrirFormulario() {
+  const formId = 'SEU_FORM_ID_AQUI';
+  const form = FormApp.openById(formId);
+  
+  form.setAcceptingResponses(true);
+  form.setDescription('Formulário reaberto para novas respostas.');
+  
+  console.log('Formulário reaberto.');
+}
